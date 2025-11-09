@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AxiomCalend - 3D Glassy Calendar</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div id="splashScreen" class="splash-screen">
+        <div class="splash-content">
+            <img src="logo.jpg" alt="AxiomCalend Logo" class="splash-logo" onerror="this.style.display='none'">
+            <img src="" alt="Intro" class="splash-intro-img" onerror="this.style.display='none'">
+            <h1 class="splash-title">AxiomCalend</h1>
+            <p class="splash-subtitle">Developed by Sree Rangaraj K</p>
+            <div class="loader-animation"></div>
+        </div>
+        <audio id="loadSound" src="loadsound.mp3" preload="auto"></audio>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="mainApp" class="main-app hidden">
+        <!-- Animated Background -->
+        <canvas id="particleCanvas" class="particle-canvas"></canvas>
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2 class="app-title">AxiomCalend</h2>
+                <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-view="home">
+                    <span class="nav-icon">🏠</span>
+                    <span class="nav-text">Home</span>
+                </a>
+                <a href="#" class="nav-item" data-view="calendar">
+                    <span class="nav-icon">📅</span>
+                    <span class="nav-text">Calendar</span>
+                </a>
+                <a href="#" class="nav-item" data-view="events">
+                    <span class="nav-icon">📋</span>
+                    <span class="nav-text">Events</span>
+                </a>
+                <a href="#" class="nav-item" data-view="settings">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-text">Settings</span>
+                </a>
+                <a href="#" class="nav-item" data-view="about">
+                    <span class="nav-icon">ℹ️</span>
+                    <span class="nav-text">About</span>
+                </a>
+            </nav>
+
+            <!-- User Profile in Sidebar -->
+            <div class="sidebar-profile">
+                <div class="profile-photo-container">
+                    <img src="" alt="Profile" class="profile-photo" id="sidebarProfilePhoto">
+                    <span class="profile-placeholder">👤</span>
+                </div>
+                <div class="profile-name" id="sidebarProfileName">Guest User</div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header with Theme Toggle & Profile -->
+            <header class="app-header">
+                <div class="header-left">
+                    <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+                    <h1 class="page-title" id="pageTitle">Dashboard</h1>
+                </div>
+                <div class="header-right">
+                    <button class="theme-toggle" id="themeToggle" title="Toggle Dark/Light Mode">🌙</button>
+                    <div class="user-profile" id="userProfile">
+                        <img src="" alt="User" class="user-avatar" id="userAvatar">
+                        <span class="user-placeholder">👤</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Home/Dashboard View -->
+            <section class="view-section active" id="homeView">
+                <div class="dashboard-grid">
+                    <!-- Welcome Card -->
+                    <div class="glass-card welcome-card">
+                        <div class="greeting" id="greeting">Good Morning!</div>
+                        <h2 class="user-name" id="userName">Guest User</h2>
+                        <div class="current-date" id="currentDate"></div>
+                        <div class="current-time" id="currentTime"></div>
+                    </div>
+
+                    <!-- Weather Card -->
+                    <div class="glass-card weather-card" id="weatherCard">
+                        <h3>Weather</h3>
+                        <div class="weather-info" id="weatherInfo">
+                            <p>Loading...</p>
+                        </div>
+                    </div>
+
+                    <!-- Today's Events -->
+                    <div class="glass-card today-events-card">
+                        <h3>Today's Events</h3>
+                        <div class="today-events-list" id="todayEventsList">
+                            <p class="no-events">No events scheduled for today</p>
+                        </div>
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div class="glass-card stats-card">
+                        <h3>Quick Stats</h3>
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <span class="stat-value" id="totalEvents">0</span>
+                                <span class="stat-label">Total Events</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value" id="upcomingEvents">0</span>
+                                <span class="stat-label">Upcoming</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Calendar View -->
+            <section class="view-section" id="calendarView">
+                <div class="calendar-container">
+                    <!-- Calendar Controls -->
+                    <div class="calendar-controls glass-card">
+                        <div class="view-switcher">
+                            <button class="view-btn" data-view-type="month">Month</button>
+                            <button class="view-btn active" data-view-type="week">Week</button>
+                            <button class="view-btn" data-view-type="year">Year</button>
+                        </div>
+                        
+                        <div class="calendar-navigation">
+                            <button class="nav-btn" id="prevPeriod">‹</button>
+                            <div class="current-period">
+                                <select id="monthSelect" class="period-select"></select>
+                                <select id="yearSelect" class="period-select"></select>
+                            </div>
+                            <button class="nav-btn" id="nextPeriod">›</button>
+                            <button class="today-btn" id="todayBtn">Today</button>
+                        </div>
+
+                        <button class="add-event-btn" id="addEventBtn">+ Add Event</button>
+                    </div>
+
+                    <!-- Calendar Grid -->
+                    <div class="calendar-grid-container glass-card">
+                        <div class="calendar-view-content" id="calendarViewContent">
+                            <!-- Calendar will be rendered here -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Events View -->
+            <section class="view-section" id="eventsView">
+                <div class="events-container">
+                    <div class="events-header glass-card">
+                        <input type="text" class="search-input" id="eventSearch" placeholder="🔍 Search events...">
+                        <button class="add-event-btn" id="addEventBtn2">+ Add Event</button>
+                    </div>
+
+                    <div class="events-list glass-card" id="eventsList">
+                        <!-- Events will be rendered here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings View -->
+            <section class="view-section" id="settingsView">
+                <div class="settings-container">
+                    <div class="glass-card settings-section">
+                        <h3>User Profile</h3>
+                        <div class="setting-item">
+                            <label>Name</label>
+                            <input type="text" id="settingUserName" class="setting-input" placeholder="Your Name">
+                        </div>
+                        <div class="setting-item">
+                            <label>Profile Photo URL</label>
+                            <input type="text" id="settingProfilePhoto" class="setting-input" placeholder="Photo URL">
+                        </div>
+                    </div>
+
+                    <div class="glass-card settings-section">
+                        <h3>Theme Customization</h3>
+                        <div class="setting-item">
+                            <label>Primary Color</label>
+                            <input type="color" id="settingPrimaryColor" class="setting-color">
+                        </div>
+                        <div class="setting-item">
+                            <label>Glass Intensity</label>
+                            <input type="range" id="settingGlassIntensity" class="setting-range" min="0" max="100" value="70">
+                        </div>
+                        <div class="setting-item">
+                            <label>Background Style</label>
+                            <select id="settingBackground" class="setting-select">
+                                <option value="gradient">Gradient</option>
+                                <option value="waves">Waves</option>
+                                <option value="particles">Particles</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="glass-card settings-section">
+                        <h3>Display Options</h3>
+                        <div class="setting-item">
+                            <label>
+                                <input type="checkbox" id="settingShowTime" checked>
+                                Show Live Time
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <label>
+                                <input type="checkbox" id="settingShowWeather" checked>
+                                Show Weather
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <label>
+                                <input type="checkbox" id="settingEnableSound" checked>
+                                Enable Sounds
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <label>
+                                <input type="checkbox" id="settingShowWeekNumbers" checked>
+                                Show Week Numbers
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="glass-card settings-section">
+                        <h3>Location (for Weather)</h3>
+                        <div class="setting-item">
+                            <label>City</label>
+                            <input type="text" id="settingCity" class="setting-input" placeholder="Your City">
+                        </div>
+                    </div>
+
+                    <div class="glass-card settings-section">
+                        <h3>Data Management</h3>
+                        <div class="setting-item">
+                            <button class="setting-btn" id="exportDataBtn">📥 Export Data (JSON)</button>
+                        </div>
+                        <div class="setting-item">
+                            <label class="setting-btn file-input-label">
+                                📤 Import Data (JSON)
+                                <input type="file" id="importDataInput" accept=".json" style="display: none;">
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <button class="setting-btn danger" id="clearAllBtn">🗑️ Clear All Data</button>
+                        </div>
+                        <div class="setting-item">
+                            <button class="setting-btn" id="resetSettingsBtn">🔄 Reset Settings</button>
+                        </div>
+                    </div>
+
+                    <div class="setting-actions">
+                        <button class="save-btn" id="saveSettingsBtn">💾 Save Settings</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- About View -->
+            <section class="view-section" id="aboutView">
+                <div class="about-container glass-card">
+                    <div class="about-logo">
+                        <img src="logo.png" alt="AxiomCalend" onerror="this.style.display='none'">
+                    </div>
+                    <h1>🌟 AxiomCalend</h1>
+                    <p class="about-description">
+                        An open-source 3D glassy web calendar
+                    </p>
+                    <div class="about-credits">
+                        <p><strong>Made by:</strong> Axiom Productions</p>
+                        <p><strong>Developed by:</strong> Sree Rangaraj K</p>
+                        <p class="copyright">© 2025 Axiom Productions</p>
+                    </div>
+                    <div class="about-features">
+                        <h3>Features</h3>
+                        <ul>
+                            <li>✨ 3D Glassy UI with smooth animations</li>
+                            <li>📅 Month, Week, and Year views</li>
+                            <li>📝 Event management with categories</li>
+                            <li>🔔 Reminders and notifications</li>
+                            <li>🎨 Customizable themes and backgrounds</li>
+                            <li>☁️ Weather integration</li>
+                            <li>💾 Local storage for offline use</li>
+                            <li>📱 Fully responsive design</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Event Modal -->
+    <div class="modal" id="eventModal">
+        <div class="modal-content glass-card">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add Event</h2>
+                <button class="modal-close" id="closeModal">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Event Title</label>
+                    <input type="text" id="eventTitle" class="form-input" placeholder="Enter event title">
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="eventDate" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label>Time</label>
+                    <input type="time" id="eventTime" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="eventCategory" class="form-input">
+                        <option value="work">Work</option>
+                        <option value="personal">Personal</option>
+                        <option value="meeting">Meeting</option>
+                        <option value="birthday">Birthday</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="eventDescription" class="form-input" rows="3" placeholder="Event details..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="eventReminder">
+                        Set Reminder
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelEventBtn">Cancel</button>
+                <button class="btn btn-danger" id="deleteEventBtn" style="display: none;">Delete</button>
+                <button class="btn btn-primary" id="saveEventBtn">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div class="notification-container" id="notificationContainer"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
